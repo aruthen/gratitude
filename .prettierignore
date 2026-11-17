@@ -1,0 +1,11 @@
+package-lock.json
+dist
+dist-demo
+public/content
+node_modules
+reports
+test-results
+playwright-report
+.private
+.preview
+coverage

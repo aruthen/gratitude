@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "mode": "personal",
+  "greeting": "[PERSONAL_GREETING_REQUIRED]",
+  "chapters": {
+    "thanks": ["[PERSONAL_LETTER_REQUIRED]"],
+    "colors": ["[PERSONAL_LETTER_REQUIRED]"],
+    "growth": ["[PERSONAL_LETTER_REQUIRED]"],
+    "closing": ["[PERSONAL_CLOSING_REQUIRED]"]
+  },
+  "memories": [],
+  "wishes": [],
+  "photos": []
+}
