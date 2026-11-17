@@ -1,35 +1,44 @@
 # Design system
 
-Design read: private memory archive for one recipient, literary editorial stationery; ENERGY 1 / RHYTHM 3 / MOTION 1. Whitespace separates thoughts; folds and frames connect the interface to preserved letters. No marketing grid or stock imagery.
+Current direction follows the owner's 2026-11-17 request to adapt [naufaldsalim.com, designer view](https://naufaldsalim.com/?view=designer). The live reference was inspected, including its clipped identity card, photo deck, film and small interaction studies. ADR 013 supersedes the palette and heading treatment in ADR 007.
+
+Design read: a private collection of letters and keepsakes; ENERGY 2 / RHYTHM 3 / MOTION 2. Soft white space and blue controls establish hierarchy. Warm paper remains on physical keepsakes. The reference's portfolio content, identity, photographs, robot and unrelated tools are not part of this archive.
 
 ## Tokens
 
-| Token   | Initial value / role                                   |
-| ------- | ------------------------------------------------------ |
-| paper   | #F7F3EB, page                                          |
-| sand    | #DDD3C2, subtle borders/surfaces                       |
-| sage    | #938A78, decoration only                               |
-| rose    | #A7746B, decoration only                               |
-| ink     | #35332F, body/headings                                 |
-| accent  | #805149, readable accent/control                       |
-| muted   | #686157, secondary readable text                       |
-| spacing | 4, 8, 12, 16, 24, 32, 48, 64, 96px                     |
-| measure | 65ch maximum prose                                     |
-| radius  | 2px stationery, 4px controls; no pills                 |
-| motion  | 150ms feedback, 300ms reveal, 650ms envelope; ease-out |
+| Token        | Value / role                                                             |
+| ------------ | ------------------------------------------------------------------------ |
+| paper        | #FCFCFD, page                                                            |
+| surface      | #F3F4FA, object stages                                                   |
+| card         | #FFFFFF, note surface                                                    |
+| ink          | #252A33, headings/body                                                   |
+| accent       | #3450CE, links/focus/primary controls                                    |
+| muted        | #626875, secondary text                                                  |
+| line         | #E0E3EB, decorative separators                                           |
+| control-line | #858B99, input boundary                                                  |
+| warm paper   | #FFFDF6, photographic prints and letters                                 |
+| measure      | 65ch maximum prose                                                       |
+| radius       | 3–5px paper, 8px controls, 15–16px stages/cards; circular gallery arrows |
+| motion       | 160ms feedback, 260ms reveal, 650ms authenticated envelope               |
 
-Implement CSS custom properties and Tailwind theme mappings centrally; contrast-test final pairings. Ink on paper leads. Focus uses a clearly separated solid outline; errors use text and icon/shape, never color alone. Small shadows only imply paper layering.
+Central CSS variables and Tailwind theme mappings define the palette. The three pastel note surfaces distinguish paragraphs in the colors chapter; they are decorative paper treatments, not claimed personal associations. Film perforations and layered photo shadows support the photo-strip/deck metaphor. Shadow is limited to physical paper objects.
 
 ## Typography and layout
 
-Locally hosted Cormorant Garamond editorial headings, Source Sans 3 body, valid OFL licenses retained. Use font-display swap and metric-conscious fallbacks. Body 18px/1.7; labels at least 14px; fluid headings around 40–80px. Italic is selective, never a whole letter. Avoid remote font requests.
+Local Source Sans 3 provides readable body copy and compact semibold headings; Cormorant Garamond adds selective italic emphasis and letter/card typography. Existing OFL font licenses remain bundled. No remote fonts or new dependencies.
 
-Mobile starts with 20–24px gutters, safe-area padding, natural content height. Breakpoints at 640px and 960px reorganize layouts; maximum content width about 1120px. Desktop uses intentional asymmetry with aligned outer edges, never stretched mobile cards. No fixed screen-height prose.
+Body 18px/1.75, fluid primary headings about 45–75px. The long development greeting remains smaller sans-serif. Maximum page width 1220px including desktop gutters; inner measure 1092px. Breakpoints at 640px and 960px. Mobile uses 24px gutters, natural document height and stacked objects. Desktop pairs prose with a note, photographs with captions, and growth text with its heading. Wishes form a collection of independently opening letters, becoming a single column on mobile.
 
-## Components and states
+## Objects and interactions
 
-Shell → entrance or archive → chapter → gallery/disclosure/text. Shared buttons, focus treatment, status messages, and media frames. Interactive controls have hover/pressed/disabled/focus states and at least 44px targets. Decorative envelope is hidden from assistive technology. Media reserves intrinsic aspect ratio. Test loading/error/empty states as composed layouts.
+- Keepsake note: native button, front/reverse generic text, `aria-pressed`, descriptive changing label. Tap/Enter/Space toggles the note. Blue paperclip visually anchors the card; hover tips it slightly. Text is fully opaque throughout.
+- Photo deck: one decrypted image mounted at a time, with decorative paper backs. Mouse drag, horizontal touch swipe, focused Left/Right keys, previous/next and thumbnail controls all select the same bounded index. Vertical touch movement does not navigate. Pointer cancellation resets drag. Backing sheets never duplicate private images in the DOM.
+- Film strip: horizontally scrolling thumbnail buttons with selected borders, descriptive labels and film numbering. Dark strip and perforations imply a physical roll without a new gesture requirement.
+- Colored notes: every paragraph is readable immediately. No scroll-triggered hidden copy.
+- Wishes: native details/summary letter cards retain independent open/closed state, keyboard behavior and recoverable layout for long text.
 
-Light theme only, reflecting paper. Reduced motion removes transforms and smooth scrolling; content/functionality remain unchanged. No autoplay, loops, particles, scroll-jacking, or persistent decorative motion.
+Persistent close control and generic hash navigation remain. Empty/media-error/loading states remain available. Reduced motion removes animated transitions, card tilt/drag transforms and smooth scrolling; the same controls and content still work. No autoplay, loops, particles, scroll-jacking, tracking or persistence.
 
-Implementation refinement: tiny editorial folios are decorative/supporting text; form labels and readable body controls remain legible. The local preview renders the long bracketed greeting in smaller sans-serif to distinguish an authoring placeholder from recipient prose. The archive masthead stays visible while scrolling, with heading offsets preserving focus visibility. A brief decorative envelope unfolds after authenticated unlock without delaying or covering reading.
+## Verification
+
+The revised interface passes the automated axe checks in Chromium, Firefox and iPhone-emulated WebKit and the six-width overflow matrix (320–1440px). Computed contrast: muted on stage 5.09:1, white on primary blue 6.59:1, input boundary on white 3.41:1 (non-text). Transient opacity on the note was removed after the first accessibility check detected low contrast during the reveal. These results do not replace the pending physical-device, zoom and screen-reader review.

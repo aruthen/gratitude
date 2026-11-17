@@ -28,7 +28,7 @@ VoiceOver/Safari on a physical phone; desktop keyboard and browser zoom; real-de
 
 - Chromium, Firefox, and iPhone-emulated WebKit passed unlock, locking, reload, corruption, missing assets, gallery, disclosures, keyboard/reduced-motion, and axe checks. The six-width matrix is captured once in Chromium; duplicate runs on the other two engines are intentionally skipped.
 - Production root and `/gratitude/` smoke checks passed in all three engines, including actual built JS, encrypted photo decryption, CSP execution, no external requests, and no production demo endpoint. All built JS together measured approximately 60 KB gzip, below the 150 KB initial budget.
-- Lighthouse locked navigation: Performance 100, Accessibility 100, Best Practices 96. Synthetic unlocked snapshot: Accessibility 100, Best Practices 100. Unlocked interaction timespan: total blocking time 0ms, cumulative layout shift 0. Snapshot/timespan modes do not supply a meaningful navigation performance score.
+- Initial design Lighthouse (before ADR 013, not remeasured for the revision) locked navigation: Performance 100, Accessibility 100, Best Practices 96. Synthetic unlocked snapshot: Accessibility 100, Best Practices 100. Unlocked interaction timespan: total blocking time 0ms, cumulative layout shift 0. Snapshot/timespan modes do not supply a meaningful navigation performance score.
 - Synthetic local unlock measured 153ms end-to-end in Chromium on this Mac, including input/submit and reading-view load. This is not physical-mobile PBKDF2 timing or a universal latency guarantee.
 - Inspected mobile/desktop entrance, complete chapter composition, and decrypted gallery screenshots. Improvement pass fixed a narrow-screen placeholder overflow, film-number contrast, loading-status semantics, text-only memory rendering, and persistent close access.
 - Focused tests verify media URL revocation, late media response rejection after lock, bounded streaming reads, pagehide/pageshow restoration, and actual browser back navigation.
@@ -38,8 +38,12 @@ Reports and screenshots live in ignored `reports/`. No real personal content was
 
 ## Design delivery gate
 
-- PASS — Purpose and visual direction: supplied literary/stationery brief drives typography, palette, envelope, photo frames, and varied chapter composition; no marketing templates, stock imagery, fabricated memories, analytics, or reply requests.
+- PASS — Purpose and visual direction: the owner-selected designer reference and keepsake brief drive the reversible note, photo deck, film strip, paper letters and varied chapter composition; no marketing templates, stock imagery, fabricated memories, analytics, or reply requests.
 - PASS — Functional controls and states: tested password/show-hide, empty/wrong/corrupt/unavailable states, chapter links, gallery controls, letters, restart, close, failed view loading, and missing-media retry.
 - PASS — Responsive/accessibility automation: six-width overflow checks, keyboard/reduced motion, visible focus styling, 44px primary controls, and zero axe violations in tested locked/unlocked states. Physical screen-reader and real zoom review remain an explicit release gate.
 - PASS — Evidence and resilience: real production builds, three browser engines, inspected screenshots, source/artifact audits, and bounded in-memory media cleanup. Scores and results reported from actual runs; no certification or absolute-secrecy claims.
-- PASS — Consistency: centralized paper/ink/rose tokens, one light theme, licensed local typography, restrained finite motion, image dimensions reserved, no dead navigation. Screenshot capture uses reduced motion for stable visual evidence.
+- PASS — Consistency: centralized white/ink/blue tokens (ADR 013), one light theme, licensed local typography, restrained finite motion, image dimensions reserved, no dead navigation. Screenshot capture uses reduced motion for stable visual evidence.
+
+## Reference revision verification
+
+The final 51-case browser matrix has 46 passes and five intentional skips: two duplicate viewport matrices, two non-Chromium cases for CDP-only native touch input, and the desktop-mouse case on the iPhone project. All engines additionally run the original touch-event/gallery flow. New coverage verifies note-face accessible descriptions, keyboard turning/reset, native pointer/touch ordering, bounded mouse/keyboard navigation, and focus retention across photo-free memories. All three independently reviewed regressions failed before their fixes and pass afterward. The complete check command (42 unit/integration tests, lint, format, types, build, privacy audit) and six production engine/base-path scenarios passed after the final UI changes. Current JS total is approximately 61 KB gzip.

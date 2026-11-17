@@ -16,3 +16,10 @@ Goal: deliver the functioning, verified encrypted platform without inventing per
 | 9 Delivery preparation | CI, manual Pages workflow, root/project paths, recovery docs                         | 8              | Workflow/build gates and local path tests                    | Remote publication not authorized    |
 
 Work task-by-task with tests preceding security/state implementation. Review completed code for spec compliance then quality. No additional worktree needed: user chose a new independent repository with no existing project history. Branch is codex/initial-implementation. Do not mark phase 7 or remote deployment complete without actual content/authorization.
+
+## Reference adaptation — 2026-11-17
+
+1. Inspect the live designer reference and clarify implementation target (owner confirmed this repository).
+2. Adapt tokens, headings and layout; add a generic reversible keepsake note, bounded pointer/keyboard photo-deck navigation, physical film strip and letter cards. Keep the content/encryption/session contracts.
+3. Verify new state changes alongside existing security flows, six responsive widths, reduced motion, axe and production root/project paths. Review actual synthetic screenshots and address findings.
+4. Reconcile ADR 013, design/interaction documentation, task status, changelog and handoff. No publication or personal-content generation.

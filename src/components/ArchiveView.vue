@@ -3,6 +3,7 @@ import { nextTick, onMounted, onBeforeUnmount } from 'vue'
 import type { ArchiveContent } from '../../shared/content'
 import type { ArchiveSession } from '../composables/session'
 import MemoryGallery from './MemoryGallery.vue'
+import KeepsakeNote from './KeepsakeNote.vue'
 defineProps<{ archive: ArchiveContent; session: ArchiveSession }>()
 defineEmits<{ lock: [] }>()
 const chapters = [
@@ -62,14 +63,21 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', hashChanged))
     <main id="main">
       <section class="chapter opening-chapter" aria-labelledby="thanks">
         <span class="chapter-marker">01 <span></span> BEFORE ANYTHING ELSE</span>
-        <p class="greeting">{{ archive.greeting }}</p>
-        <h1 id="thanks" tabindex="-1">Before anything else,<br /><em>thank you.</em></h1>
-        <div class="prose">
-          <p v-for="(paragraph, index) in archive.chapters.thanks" :key="index">{{ paragraph }}</p>
+        <div class="opening-layout">
+          <div class="opening-letter">
+            <p class="greeting">{{ archive.greeting }}</p>
+            <h1 id="thanks" tabindex="-1">Before anything else,<br /><em>thank you.</em></h1>
+            <div class="prose">
+              <p v-for="(paragraph, index) in archive.chapters.thanks" :key="index">
+                {{ paragraph }}
+              </p>
+            </div>
+            <a class="chapter-link" href="#moments" @click.prevent="navigate('moments')"
+              >A few little moments <span aria-hidden="true">↓</span></a
+            >
+          </div>
+          <KeepsakeNote />
         </div>
-        <a class="chapter-link" href="#moments" @click.prevent="navigate('moments')"
-          >A few little moments <span aria-hidden="true">↓</span></a
-        >
       </section>
       <section class="chapter moments-chapter" aria-labelledby="moments">
         <span class="chapter-marker">02 <span></span> THE THINGS WE KEEP</span>
@@ -80,9 +88,11 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', hashChanged))
         <span class="chapter-marker">03 <span></span> A LITTLE MORE COLOR</span>
         <div class="split-story">
           <h2 id="colors" tabindex="-1">The colors<br />you <em>brought.</em></h2>
-          <div class="prose">
+          <div class="prose color-notes">
             <p v-for="(paragraph, index) in archive.chapters.colors" :key="index">
-              {{ paragraph }}
+              <span class="color-note-number" aria-hidden="true">{{
+                String(index + 1).padStart(2, '0')
+              }}</span>{{ paragraph }}
             </p>
           </div>
         </div>
@@ -97,6 +107,9 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', hashChanged))
       <section class="chapter wishes-chapter" aria-labelledby="wishes">
         <span class="chapter-marker">05 <span></span> A FEW SMALL LETTERS</span>
         <h2 id="wishes" tabindex="-1">My wishes <em>for you.</em></h2>
+        <p v-if="archive.wishes.length" class="section-hint">
+          A few notes to open in your own time.
+        </p>
         <div v-if="archive.wishes.length" class="wish-list">
           <details v-for="(wish, index) in archive.wishes" :key="wish.id">
             <summary>

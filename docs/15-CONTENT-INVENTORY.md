@@ -4,7 +4,7 @@ No personal content is supplied. This inventory intentionally excludes actual pr
 
 | Chapter | ID                | Asset type                        | Content status   | Confidentiality | Encryption              | Source location           | Alt requirement                 | Publication readiness   |
 | ------- | ----------------- | --------------------------------- | ---------------- | --------------- | ----------------------- | ------------------------- | ------------------------------- | ----------------------- |
-| 00      | entrance          | Generic shell copy/CSS envelope   | Defined          | Public          | Not required            | Application               | Decorative hidden               | Platform review pending |
+| 00      | entrance          | Generic shell copy/keepsake note  | Defined          | Public          | Not required            | Application               | Button label and pressed state  | Platform review pending |
 | 01      | greeting          | Greeting                          | Required         | Private         | Pending                 | External private source   | N/A                             | Blocked                 |
 | 01      | thanks            | Paragraphs                        | Required         | Private         | Pending                 | External private source   | N/A                             | Blocked                 |
 | 02      | memories          | Memory records/captions           | Optional, absent | Private         | Pending                 | External private source   | Per photo                       | Not reviewed            |

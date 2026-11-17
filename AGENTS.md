@@ -17,7 +17,7 @@ Use small components, descriptive types, explicit dependencies, and composables 
 
 ## Design and accessibility
 
-Literary editorial design: ivory paper, dark ink, restrained rose accent, serif headings, legible sans body. Use centralized tokens. Content determines height; no scroll-jacking. All controls work with touch and keyboard, have names and visible focus, and remain usable with reduced motion. Target WCAG 2.2 AA. Never hide readable text until an animation ends. No fabricated content, decorative stock photos, particles, generic marketing grids, or emotional pressure.
+Reference-informed keepsake design (ADR 013): soft white paper, dark ink, restrained blue controls, compact sans headings with selective serif emphasis, and tactile notes/photo decks. Follow docs/04-DESIGN-SYSTEM.md. Use centralized tokens. Content determines height; no scroll-jacking. All controls work with touch and keyboard, have names and visible focus, and remain usable with reduced motion. Target WCAG 2.2 AA. Never hide readable text until an animation ends. No fabricated content, decorative stock photos, particles, generic marketing grids, or emotional pressure.
 
 ## Security invariants
 

@@ -24,6 +24,98 @@ async function unlock(page: Page) {
   ).toBeVisible()
 }
 
+test('keepsake note turns with keyboard and resets after locking', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  const note = page.getByRole('button', { name: 'Turn the note over' })
+  await expect(note).toHaveAccessibleDescription(/a little.*thank you/)
+  await note.focus()
+  await page.keyboard.press('Enter')
+  await expect(
+    page.getByRole('button', { name: 'Return to the front of the note' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Nothing to answer.', { exact: false })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Return to the front of the note' }),
+  ).toHaveAccessibleDescription(/Nothing to answer/)
+  await unlock(page)
+  await page.getByRole('button', { name: 'Close this place' }).click()
+  await expect(note).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('native touch swipe navigates after pointer capture ends', async ({ page }, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'chromium',
+    'Native touch input uses Chromium CDP; cross-engine touch handling also covered by gallery flow',
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const input = await page.context().newCDPSession(page)
+  await input.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  await page.goto('./#moments')
+  await unlock(page)
+  const deck = page.locator('.polaroid')
+  await deck.scrollIntoViewIfNeeded()
+  const box = (await deck.boundingBox())!
+  const x = box.x + box.width * 0.8,
+    y = box.y + box.height / 2
+  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  await input.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: x - 120, y: y + 3 }],
+  })
+  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(page.getByRole('heading', { name: 'Something worth remembering' })).toBeVisible()
+  await input.detach()
+})
+
+test('keyboard focus survives a memory without a photo', async ({ page }) => {
+  const archive = {
+    ...fixture.archive,
+    memories: fixture.archive.memories.map((memory, index) =>
+      index === 1 ? { ...memory, photoId: undefined } : memory,
+    ),
+  }
+  const { envelope } = await encryptArchive(archive, fixture.password)
+  await page.route('**/content/archive.json', (route) => route.fulfill({ json: envelope }))
+  await page.goto('./#moments')
+  await unlock(page)
+  const gallery = page.getByRole('group', { name: 'Memory gallery' })
+  await gallery.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('heading', { name: 'Something worth remembering' })).toBeVisible()
+  await expect(gallery).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('heading', { name: 'A place for a little moment' })).toBeVisible()
+})
+
+test('photo deck supports pointer drag, arrow keys and bounded selection', async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name === 'webkit',
+    'Mouse drag is covered in desktop engines; touch is covered in the gallery flow',
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#moments')
+  await unlock(page)
+  const deck = page.getByRole('group', { name: 'Memory gallery' })
+  await expect(deck).toBeVisible()
+  const box = (await page.locator('.polaroid').boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 8 })
+  await page.mouse.up()
+  await expect(page.getByRole('heading', { name: 'Something worth remembering' })).toBeVisible()
+  await deck.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('heading', { name: 'An ordinary day' })).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('button', { name: 'Next memory' })).toBeDisabled()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('heading', { name: 'Something worth remembering' })).toBeVisible()
+})
+
 test('locks by default; validates input; rejects wrong password; unlocks, closes, and reloads safely', async ({
   page,
 }) => {

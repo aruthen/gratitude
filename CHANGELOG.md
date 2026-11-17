@@ -14,6 +14,11 @@ All notable changes are recorded here using Keep a Changelog conventions.
 - Unit, browser, privacy, accessibility, production-path, and performance verification tools.
 - Read-only CI and manual, gated GitHub Pages deployment workflows.
 
+### Changed
+
+- Applied the owner-selected designer reference: soft white/blue surfaces, compact sans headings with serif emphasis, reversible clipped notes, draggable photo deck, perforated film strip, colored paper paragraphs and letter disclosures.
+- Added mouse and keyboard gallery navigation, reduced-motion behavior and regression coverage while retaining encrypted media and session cleanup.
+
 ### Security
 
 - Reject tracked/unignored private sources, unsafe paths, output/source overlaps, altered ciphertext, stale asynchronous state, and incomplete/demo releases.
