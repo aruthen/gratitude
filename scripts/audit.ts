@@ -48,6 +48,8 @@ export async function auditDirectory(directory: string): Promise<string[]> {
           bytes.length < 28 ||
           bytes.length > 25_000_000 ||
           bytes.subarray(0, 4).equals(Buffer.from('RIFF')) ||
+          bytes.subarray(4, 8).equals(Buffer.from('ftyp')) ||
+          bytes.subarray(0, 3).equals(Buffer.from('ID3')) ||
           bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255])) ||
           bytes.subarray(0, 4).equals(Buffer.from([137, 80, 78, 71]))
         )
@@ -55,7 +57,7 @@ export async function auditDirectory(directory: string): Promise<string[]> {
       } else if (/\.(?:js|html)$/.test(name)) {
         const text = await readFile(file, 'utf8')
         if (
-          /__demo\/session|SAMPLE ILLUSTRATION|PERSONAL_GREETING_REQUIRED|Synthetic geometric illustration|sourceArchiveSchema/.test(
+          /__(?:demo|preview)\/session|SAMPLE ILLUSTRATION|PERSONAL_GREETING_REQUIRED|Synthetic geometric illustration|sourceArchiveSchema/.test(
             text,
           )
         )

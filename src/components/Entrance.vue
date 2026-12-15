@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import KeepsakeNote from './KeepsakeNote.vue'
 defineProps<{ busy: boolean; error: string; demo: boolean; recovery: boolean }>()
 const emit = defineEmits<{ unlock: [password: string]; sample: []; reload: [] }>()
 const password = ref('')
@@ -66,7 +65,6 @@ defineExpose({ focus: () => input.value?.focus() })
         </form>
         <p class="entrance-footnote">Take your time. There is nothing you need to do.</p>
       </div>
-      <KeepsakeNote />
     </main>
     <footer class="entrance-footer">
       <span>Made with care. Kept with gratitude.</span><span class="folio">01 / A BEGINNING</span>

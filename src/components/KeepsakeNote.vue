@@ -1,41 +1,81 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
-const turned = ref(false)
-const faceId = useId()
+import { ref } from 'vue'
+import { useHangingCard } from '../composables/hangingCard'
+import type { Photo } from '../../shared/content'
+import type { ArchiveSession } from '../composables/session'
+import PrivateImage from './PrivateImage.vue'
+
+defineProps<{ photo?: Photo; session?: ArchiveSession }>()
+
+const card = ref<HTMLElement | null>(null)
+const scene = ref<HTMLElement | null>(null)
+const {
+  pulling,
+  swinging,
+  style,
+  anchorX,
+  ropePath,
+  start,
+  move,
+  end,
+  cancel,
+  reset,
+  lostCapture,
+  nudge,
+} = useHangingCard(card, scene)
 </script>
 
 <template>
-  <div class="keepsake-scene">
-    <span class="note-clip" aria-hidden="true"></span>
+  <div ref="scene" class="keepsake-scene" :class="{ 'is-active': pulling || swinging }">
+    <svg class="note-rope" aria-hidden="true">
+      <path class="note-rope-path" :d="ropePath" />
+      <path class="note-rope-highlight" :d="ropePath" />
+      <circle class="note-anchor" :cx="anchorX" cy="8" r="5" />
+    </svg>
     <button
-      class="keepsake-note"
-      :class="{ 'is-turned': turned }"
+      ref="card"
+      class="keepsake-note swing-card"
+      :class="{
+        'is-pulling': pulling,
+        'is-swinging': swinging,
+        'photo-keepsake': photo && session,
+      }"
+      :style="style"
       type="button"
-      :aria-label="turned ? 'Return to the front of the note' : 'Turn the note over'"
-      :aria-pressed="turned"
-      :aria-describedby="faceId"
-      @click="turned = !turned"
+      @click="nudge"
+      @pointerdown="start"
+      @pointermove="move"
+      @pointerup="end"
+      @pointercancel="cancel"
+      @lostpointercapture="lostCapture"
+      @keydown.esc.prevent="reset"
+      @dragstart.prevent
     >
-      <span class="note-edition">A LITTLE PLACE <span aria-hidden="true">↗</span></span>
-      <span :id="faceId" :key="String(turned)" class="note-face">
-        <template v-if="turned">
-          <span class="note-salutation">Take your time.</span>
-          <span class="note-message">Nothing to answer.<br />Just a place to read.</span>
-          <span class="note-signature">with gratitude, always.</span>
-        </template>
-        <template v-else>
+      <span class="sr-only">{{
+        photo ? 'Sway the keepsake photograph' : 'Sway the keepsake note'
+      }}</span>
+      <span class="note-socket" aria-hidden="true"></span>
+      <PrivateImage
+        v-if="photo && session"
+        :photo="photo"
+        :session="session"
+        :aspect-ratio="3 / 4"
+        suppress-retry
+      />
+      <template v-else>
+        <span class="note-edition">A LITTLE PLACE</span>
+        <span class="note-face">
           <span class="note-kicker">FOR THE LITTLE THINGS</span>
           <span class="note-title">a little<br /><em>thank you.</em></span>
           <span class="note-signature">Some things are worth keeping.</span>
-        </template>
-      </span>
-      <span class="note-bottom"
-        >{{ turned ? 'THE OTHER SIDE' : 'A NOTE, JUST FOR YOU'
-        }}<span aria-hidden="true">↔</span></span
-      >
+        </span>
+        <span class="note-bottom">A NOTE, JUST FOR YOU</span>
+      </template>
     </button>
-    <p class="object-hint">
-      A little note. A lot of gratitude.<br /><span>Click or tap to turn it over.</span>
+    <p v-if="!photo" class="object-hint">
+      A little note. A lot of gratitude.<br /><span
+        >Pull gently and let go. Tap to give it a little sway.</span
+      >
     </p>
   </div>
 </template>

@@ -17,8 +17,8 @@ const entrance = ref<InstanceType<typeof Entrance> | null>(null)
 const { status, archive, error } = session
 const isDev = import.meta.env.DEV
 const viewError = ref(false)
-const ArchiveView = defineAsyncComponent({
-  loader: () => import('./components/ArchiveView.vue'),
+const LetterCollection = defineAsyncComponent({
+  loader: () => import('./components/LetterCollection.vue'),
   loadingComponent: defineComponent({
     setup: () => () =>
       h('main', { id: 'main', class: 'loading-view' }, [
@@ -95,5 +95,5 @@ async function sample() {
     @sample="sample"
     @reload="reload"
   />
-  <ArchiveView v-else :archive="archive" :session="session" @lock="lock" />
+  <LetterCollection v-else :archive="archive" :session="session" @lock="lock" />
 </template>

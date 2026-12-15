@@ -24,6 +24,12 @@ describe('publication safety gates', () => {
     await writeFile(join(root, 'assets', 'app.js'), 'const x="[PERSONAL_GREETING_REQUIRED]"')
     expect(await auditDirectory(root)).not.toEqual([])
   })
+  it('rejects the local owner preview entry in a recipient build', async () => {
+    const root = await directory()
+    await mkdir(join(root, 'assets'))
+    await writeFile(join(root, 'assets', 'app.js'), "fetch('/__preview/session')")
+    expect(await auditDirectory(root)).not.toEqual([])
+  })
   it('rejects unencrypted media or unexpected files in publication artifacts', async () => {
     const root = await directory()
     await mkdir(join(root, 'content'))

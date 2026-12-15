@@ -4,7 +4,7 @@ An interactive memory archive, made with gratitude. A static Vue application wit
 
 ## Local use
 
-Use Git, Node 26 LTS, and npm. Run `npm ci`, then `npm run dev`. Development offers an explicitly synthetic sample archive through “Open sample archive”. No personal memories are supplied with this repository. The sample credential is generated in server memory and never printed or saved. An existing personal publication takes priority and disables the sample endpoint.
+Use Git, Node 26 LTS, npm, and FFmpeg (including ffprobe) on PATH. FFmpeg is needed for local audio/video publishing and synthetic audiovisual checks. Run `npm ci`, then `npm run dev`. Development offers an explicitly synthetic sample archive through “Open sample archive”. No personal memories are supplied with this repository. The sample credential is generated in server memory and never printed or saved. An existing personal publication takes priority and disables the sample endpoint.
 
 Commands:
 
@@ -39,3 +39,5 @@ GitHub Pages deployment is prepared but manual. A build without personal content
 Client encryption is not server authentication or absolute secrecy. Attackers can download ciphertext and guess passwords offline. A compromised browser or deployed JavaScript can access unlocked content. JavaScript cannot promise complete memory erasure. Artifact scanners are safeguards, not proof that arbitrary plaintext is absent.
 
 Review dependency updates and Actions pins regularly, rerun checks after upgrades, keep encrypted backups, and follow the incident procedure in [security](docs/07-SECURITY-PRIVACY.md). Do not commit private screenshots or test with personal data in CI.
+
+To review private authoring material locally before choosing a publication password, run `npm run preview:local -- --source <private JSON>`. The command prepares a separate temporary encrypted bundle and serves a password-free owner preview at `http://127.0.0.1:4175`. Open the printed link; stop with Ctrl+C when finished. This does not replace `public/content` or enable a public preview. The normal publishing workflow still requires a passphrase.

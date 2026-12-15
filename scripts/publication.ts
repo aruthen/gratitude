@@ -13,6 +13,7 @@ import {
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import sharp from 'sharp'
+import { inspectMedia, prepareMedia, verifyMedia } from './av-media'
 import {
   archiveSchema,
   sourceArchiveSchema,
@@ -115,7 +116,7 @@ async function readSource(sourcePath: string) {
     JSON.parse((await boundedRead(absoluteSource, MAX_SOURCE_BYTES)).toString('utf8')),
   )
   const paths = [absoluteSource, await sourceEntry(sourcePath)]
-  for (const photo of source.photos) {
+  for (const photo of [...source.photos, ...(source.videos ?? []), ...(source.soundtracks ?? [])]) {
     paths.push(
       await containedPhoto(directory, photo.source),
       await sourceEntry(resolve(directory, photo.source)),
@@ -138,6 +139,10 @@ export async function validateSource(sourcePath: string): Promise<SourceArchive>
   try {
     const { source, directory } = await readSource(sourcePath)
     for (const photo of source.photos) await readRaster(directory, photo.source)
+    for (const video of source.videos ?? [])
+      await inspectMedia(await containedPhoto(directory, video.source), 'video')
+    for (const track of source.soundtracks ?? [])
+      await inspectMedia(await containedPhoto(directory, track.source), 'audio')
     return source
   } catch {
     throw new Error('Source validation failed')
@@ -224,7 +229,46 @@ export async function publishArchive(
         original.fill(0)
       }
     }
-    const archive = archiveSchema.parse({ ...source, photos })
+    const videos: ArchiveContent['videos'] = source.videos ? [] : undefined
+    const soundtracks: ArchiveContent['soundtracks'] = source.soundtracks ? [] : undefined
+    for (const [entries, kind] of [
+      [source.videos ?? [], 'video'],
+      [source.soundtracks ?? [], 'audio'],
+    ] as const) {
+      for (const entry of entries) {
+        const media = await prepareMedia(await containedPhoto(directory, entry.source), kind)
+        const file = crypto.randomUUID().replaceAll('-', '') + '.bin'
+        prepared.push({ file, bytes: media.bytes })
+        preparedBytes += media.bytes.byteLength
+        if (preparedBytes > MAX_PREPARED_BYTES) throw new Error()
+        if ('id' in entry)
+          videos!.push({
+            id: entry.id,
+            title: entry.title,
+            caption: entry.caption,
+            file,
+            mime: 'video/mp4',
+            duration: media.duration,
+            width: media.width!,
+            height: media.height!,
+          })
+        else
+          soundtracks!.push({
+            letter: entry.letter,
+            title: entry.title,
+            artist: entry.artist,
+            file,
+            mime: 'audio/mp4',
+            duration: media.duration,
+          })
+      }
+    }
+    const archive = archiveSchema.parse({
+      ...source,
+      photos,
+      ...(videos ? { videos } : {}),
+      ...(soundtracks ? { soundtracks } : {}),
+    })
     const { envelope, key } = await encryptArchive(archive, password)
     for (const asset of prepared) {
       const encrypted = await encryptAsset(asset.bytes, key, envelope.publicationId, asset.file)
@@ -269,6 +313,8 @@ export async function verifyPublication(
     const expected = new Set([
       'archive.json',
       ...archive.photos.flatMap((photo) => [photo.file, photo.thumbnailFile]),
+      ...(archive.videos ?? []).map((video) => video.file),
+      ...(archive.soundtracks ?? []).map((track) => track.file),
     ])
     const entries = await readdir(root)
     if (entries.length !== expected.size || entries.some((entry) => !expected.has(entry)))
@@ -302,7 +348,27 @@ export async function verifyPublication(
         }
       }
     }
-    return { photos: archive.photos.length, assets: archive.photos.length * 2 }
+    for (const media of [...(archive.videos ?? []), ...(archive.soundtracks ?? [])]) {
+      const path = join(root, media.file)
+      if ((await lstat(path)).isSymbolicLink()) throw new Error()
+      const bytes = await decryptAsset(
+        new Uint8Array(await boundedRead(path, MAX_ASSET_BYTES)),
+        key,
+        envelope.publicationId,
+        media.file,
+      )
+      try {
+        const metadata = await verifyMedia(bytes, media.mime === 'video/mp4' ? 'video' : 'audio')
+        if (
+          Math.abs(metadata.duration - media.duration) > 0.01 ||
+          ('width' in media && (metadata.width !== media.width || metadata.height !== media.height))
+        )
+          throw new Error()
+      } finally {
+        bytes.fill(0)
+      }
+    }
+    return { photos: archive.photos.length, assets: expected.size - 1 }
   } catch {
     throw new Error('Publication verification failed')
   }

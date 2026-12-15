@@ -21,7 +21,9 @@ async function main() {
     throw new Error('Usage: content:validate or content:encrypt -- --source <private JSON>')
   const source = await validateSource(arguments_[1])
   if (command === 'validate') {
-    console.log(`Validated ${source.photos.length} photos.`)
+    console.log(
+      `Validated ${source.photos.length} photos, ${source.videos?.length ?? 0} videos and ${source.soundtracks?.length ?? 0} soundtracks.`,
+    )
     return
   }
   const password = await passwordPrompt({

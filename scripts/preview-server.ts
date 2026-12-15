@@ -2,10 +2,11 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { resolve, extname, relative } from 'node:path'
 import { createDemo } from './demo'
+import { createMediaDemo } from './synthetic-av'
 
 // QA-only server: plaintext fixtures and credentials never enter a Vite artifact.
-export async function previewServer(directory: string, base: string) {
-  const fixture = await createDemo()
+export async function previewServer(directory: string, base: string, media = false) {
+  const fixture = media ? await createMediaDemo(8) : await createDemo({ birthday: true })
   const root = resolve(directory)
   const types: Record<string, string> = {
     '.html': 'text/html',

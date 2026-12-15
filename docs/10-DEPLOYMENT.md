@@ -2,7 +2,7 @@
 
 ## Hosting
 
-Target GitHub Free public repository and GitHub Pages with HTTPS. Repository and assets are publicly downloadable; only offline encryption protects content. Never deploy plaintext inputs. This checkout is an independent repository; no remote is configured automatically.
+Target GitHub Free public repository and GitHub Pages with HTTPS. Repository and assets are publicly downloadable; only offline encryption protects content. Never deploy plaintext inputs. This checkout is an independent repository. The owner explicitly authorized the aruthen/gratitude repository and its origin remote (ADR 033).
 
 Owner must explicitly authorize repository creation, pushes, remote settings, and deployment. Choose GitHub Actions as Pages source when ready. No real encryption passphrase is stored in GitHub secrets or variables.
 
@@ -12,9 +12,9 @@ Use `/REPOSITORY/` for project Pages and `/` for a user site/custom domain. Deri
 
 ## Workflows
 
-CI on push/PR: checkout, supported Node, npm ci, lint, format, types, unit tests, browser install/E2E, build, privacy audit, dependency audit. Read-only permissions. No pull_request_target. Synthetic preview output cannot become a Pages artifact.
+CI on push/PR: checkout, supported Node, npm ci, FFmpeg installation, lint, format, types, unit tests, browser install/E2E, build, privacy audit, dependency audit. Read-only permissions. No pull_request_target. Synthetic preview output cannot become a Pages artifact.
 
-Separate workflow_dispatch deployment: run checks, require personal publication through release gate, build with correct base, audit dist, configure Pages, upload only dist, deploy through github-pages environment. `pages: write` and `id-token: write` belong only to deploy job. Pin trusted Actions to full commit hashes with version comments. Concurrency prevents overlapping deployments.
+Separate workflow_dispatch deployment: install FFmpeg, run checks, require personal publication through release gate, build with correct base, audit dist, configure Pages, upload only dist, deploy through github-pages environment. `pages: write` and `id-token: write` belong only to deploy job. Pin trusted Actions to full commit hashes with version comments. Concurrency prevents overlapping deployments.
 
 ## Verification and rollback
 

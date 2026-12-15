@@ -23,7 +23,8 @@
     "content:verify": "tsx scripts/content.ts verify",
     "audit:privacy": "tsx scripts/audit.ts",
     "release:check": "tsx scripts/release.ts",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run audit:privacy"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run audit:privacy",
+    "preview:local": "tsx scripts/local-preview.ts"
   },
   "dependencies": {
     "vue": "3.5.45",
@@ -35,7 +36,7 @@
     "@fontsource/cormorant-garamond": "5.3.0",
     "@fontsource/source-sans-3": "5.3.1",
     "@inquirer/password": "5.3.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.0-alpha-2026-11-17",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.6",
     "@vitejs/plugin-vue": "6.0.11",
@@ -53,5 +54,8 @@
     "vite": "8.3.8",
     "vitest": "4.1.12",
     "vue-tsc": "3.3.14"
+  },
+  "overrides": {
+    "playwright-core": "$@playwright/test"
   }
 }

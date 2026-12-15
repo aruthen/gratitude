@@ -5,7 +5,7 @@ export function demoPlugin(): Plugin {
   return {
     name: 'local-synthetic-preview',
     configureServer(server) {
-      const demo = createDemo()
+      const demo = createDemo({ birthday: true })
       server.middlewares.use(async (request, response, next) => {
         const url = new URL(request.url ?? '/', 'http://localhost').pathname
         const base = server.config.base

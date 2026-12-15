@@ -3,15 +3,17 @@ import sharp from 'sharp'
 import { encryptArchive, encryptAsset } from '../shared/crypto.ts'
 import type { ArchiveContent } from '../shared/content'
 
-export async function createDemo() {
+export async function createDemo(
+  options: { birthday?: boolean; mixedRatios?: boolean; remainingPhotos?: number } = {},
+) {
   const password = randomBytes(32).toString('base64url')
-  const photos = [0, 1, 2].map((index) => ({
+  const photos = Array.from({ length: 6 + (options.remainingPhotos ?? 0) }, (_, index) => ({
     id: `photo-${index}`,
     file: `${randomBytes(16).toString('hex')}.bin`,
     thumbnailFile: `${randomBytes(16).toString('hex')}.bin`,
     mime: 'image/webp' as const,
-    width: 900,
-    height: 700,
+    width: options.mixedRatios && index % 2 ? 700 : 900,
+    height: options.mixedRatios && index % 2 ? 900 : 700,
     alt: `Synthetic geometric illustration ${index + 1}; replace with an owner-supplied photograph.`,
   }))
   const archive: ArchiveContent = {
@@ -36,14 +38,18 @@ export async function createDemo() {
         'A final thank-you, in your own words. Nothing asked. Nothing owed.',
       ],
     },
-    memories: photos.map((photo, index) => ({
+    memories: photos.slice(0, 6).map((photo, index) => ({
       id: `memory-${index}`,
-      title: ['A place for a little moment', 'Something worth remembering', 'An ordinary day'][
-        index
-      ]!,
+      title:
+        index < 3
+          ? ['A place for a little moment', 'Something worth remembering', 'An ordinary day'][
+              index
+            ]!
+          : `Film study ${index - 2}`,
       caption:
         '[MEMORY_PHOTO_REQUIRED] This is a synthetic illustration, not a shared memory. Add an owner-supplied photograph and its true caption here.',
       photoId: photo.id,
+      ...(index >= 3 ? { collection: 'film' as const } : {}),
     })),
     wishes: [
       { id: 'wish-1', title: 'On difficult days', paragraphs: ['[PERSONAL_WISH_REQUIRED]'] },
@@ -59,6 +65,26 @@ export async function createDemo() {
       },
     ],
     photos,
+    ...(options.birthday
+      ? {
+          birthday: {
+            title: '[Synthetic birthday]',
+            opening: ['[Synthetic birthday opening]'],
+            appreciation: ['[Synthetic appreciation of the recipient]'],
+            writing: [
+              {
+                quote: '[Synthetic quotation; replace with an approved excerpt]',
+                author: '[Synthetic author]',
+                sourceUrl: 'https://example.com/synthetic-writing',
+                response: ['[Synthetic personal response]'],
+              },
+            ],
+            encouragement: ['[Synthetic encouragement]'],
+            closing: ['[Synthetic birthday wish]'],
+            photoId: photos[0]!.id,
+          },
+        }
+      : {}),
   }
   const { envelope, key } = await encryptArchive(archive, password)
   const assets = new Map<string, Buffer>()
@@ -68,9 +94,16 @@ export async function createDemo() {
     ['#a8b4b4', '#dedfce', '#768d8c'],
   ]
   for (const [index, photo] of photos.entries()) {
-    const [ground, paper, shape] = palettes[index]!
-    const svg = `<svg width="900" height="700" xmlns="http://www.w3.org/2000/svg"><rect width="900" height="700" fill="${ground}"/><rect x="150" y="105" width="600" height="490" fill="${paper}"/><circle cx="450" cy="300" r="125" fill="${shape}"/><path d="M230 550L450 330L670 550Z" fill="${ground}"/><text x="450" y="640" text-anchor="middle" font-family="sans-serif" font-size="16" letter-spacing="4" fill="#35332f">SAMPLE ILLUSTRATION ${index + 1}</text></svg>`
-    const full = await sharp(Buffer.from(svg)).webp({ quality: 80 }).toBuffer()
+    const [ground, paper, shape] = palettes[index % palettes.length]!
+    const motif =
+      index < 3
+        ? `<circle cx="450" cy="300" r="125" fill="${shape}"/><path d="M230 550L450 330L670 550Z" fill="${ground}"/>`
+        : `<rect x="220" y="210" width="230" height="310" rx="100" fill="${shape}"/><circle cx="570" cy="390" r="125" fill="${ground}"/>`
+    const svg = `<svg width="900" height="700" xmlns="http://www.w3.org/2000/svg"><rect width="900" height="700" fill="${ground}"/><rect x="150" y="105" width="600" height="490" fill="${paper}"/>${motif}<text x="450" y="640" text-anchor="middle" font-family="sans-serif" font-size="16" letter-spacing="4" fill="#35332f">SAMPLE ILLUSTRATION ${index + 1}</text></svg>`
+    const full = await sharp(Buffer.from(svg))
+      .resize(photo.width, photo.height)
+      .webp({ quality: 80 })
+      .toBuffer()
     const thumbnail = await sharp(full).resize({ width: 180 }).webp({ quality: 70 }).toBuffer()
     assets.set(
       photo.file,

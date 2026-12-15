@@ -17,7 +17,7 @@ Use small components, descriptive types, explicit dependencies, and composables 
 
 ## Design and accessibility
 
-Reference-informed keepsake design (ADR 013): soft white paper, dark ink, restrained blue controls, compact sans headings with selective serif emphasis, and tactile notes/photo decks. Follow docs/04-DESIGN-SYSTEM.md. Use centralized tokens. Content determines height; no scroll-jacking. All controls work with touch and keyboard, have names and visible focus, and remain usable with reduced motion. Target WCAG 2.2 AA. Never hide readable text until an animation ends. No fabricated content, decorative stock photos, particles, generic marketing grids, or emotional pressure.
+Keepsake design with the original ivory/ink/rose palette restored (ADR 015): warm paper, dark ink, restrained rose controls, compact sans headings with selective serif emphasis, and tactile notes/photo decks. Follow docs/04-DESIGN-SYSTEM.md. Use centralized tokens. Content determines height; no scroll-jacking. All controls work with touch and keyboard, have names and visible focus, and remain usable with reduced motion. Target WCAG 2.2 AA. Never hide readable text until an animation ends. No fabricated content, decorative stock photos, particles, generic marketing grids, or emotional pressure.
 
 ## Security invariants
 

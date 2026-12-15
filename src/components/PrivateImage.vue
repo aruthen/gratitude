@@ -2,7 +2,14 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Photo } from '../../shared/content'
 import type { ArchiveSession } from '../composables/session'
-const props = defineProps<{ photo: Photo; session: ArchiveSession; thumbnail?: boolean }>()
+const props = defineProps<{
+  photo: Photo
+  session: ArchiveSession
+  thumbnail?: boolean
+  retainWhenHidden?: boolean
+  aspectRatio?: number
+  suppressRetry?: boolean
+}>()
 const root = ref<HTMLElement | null>(null)
 const url = ref('')
 const failed = ref(false)
@@ -33,12 +40,9 @@ async function load() {
     if (request === generation) failed.value = true
   }
 }
-watch(
-  () => [props.photo.id, visible.value],
-  () => {
-    void load()
-  },
-)
+watch([() => props.photo.id, () => props.thumbnail, visible], () => {
+  void load()
+})
 onMounted(() => {
   if (!('IntersectionObserver' in window)) {
     visible.value = true
@@ -46,6 +50,8 @@ onMounted(() => {
   }
   observer = new IntersectionObserver(
     ([entry]) => {
+      // A departing deck card keeps its decoded image until that short-lived layer unmounts.
+      if (props.retainWhenHidden && url.value) return
       visible.value = !!entry?.isIntersecting
     },
     { rootMargin: '180px' },
@@ -61,7 +67,7 @@ onBeforeUnmount(() => {
   <div
     ref="root"
     class="private-image"
-    :style="{ aspectRatio: `${photo.width} / ${photo.height}` }"
+    :style="{ aspectRatio: props.aspectRatio ?? photo.width / photo.height }"
   >
     <img
       v-if="url"
@@ -73,7 +79,7 @@ onBeforeUnmount(() => {
     />
     <div v-else-if="failed" class="media-failure">
       <span role="status">This photograph could not be opened.</span
-      ><button v-if="!thumbnail" type="button" class="text-button" @click="load">
+      ><button v-if="!thumbnail && !suppressRetry" type="button" class="text-button" @click="load">
         Try photograph again</button
       ><span v-else aria-hidden="true">—</span>
     </div>

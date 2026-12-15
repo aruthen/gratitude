@@ -31,6 +31,8 @@ The minimal example has empty optional collections. To add a photograph and its 
 }
 ```
 
+In each memory, omit `collection` (or set it to `"deck"`) for the spring photo stack. Set `"collection": "film"` for a separate film frame. Assign different `photoId` values to deck and film entries; validation rejects a photo reused across these collections. Titles, captions and alt text remain private and are encrypted as before. The updated reader accepts older publications without a collection field, showing their entries only in the deck. Film stays absent until explicitly authored; existing photos are never automatically duplicated or reassigned. Publish newly authored collection fields with this updated reader, since older strict readers do not recognize the field.
+
 Photo-free memories may omit `photoId`; their text remains readable without a fabricated image frame. Keep publication commands sequential. The CLI refuses to overwrite any original source file or photograph within its destination. Validation errors deliberately avoid printing private filenames or content.
 
 1. Copy `examples/archive.example.json` outside any Git worktree, or into an explicitly ignored `.private/` directory. Author actual paragraphs and image paths there. The CLI rejects tracked or unignored source JSON and photos, including symlink targets; Git inspection failures stop publication safely. Paths resolve beneath that source directory; traversal, absolute asset paths, and symlink escapes are rejected.
@@ -58,3 +60,27 @@ Rotation means re-running encryption from private originals with a new passphras
 - Strong passphrase backed up and communicated separately; old-ciphertext limitations understood.
 
 Baseline references: [OWASP PBKDF2](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [Web Crypto AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams). Record physical-device KDF timing before recipient release; do not silently reduce security to meet a score.
+
+## Dated prose and local personal preview (ADR 024)
+
+Optional `language: "id"` marks Indonesian personal prose. Chapter arrays accept plain strings or objects such as `{ "title": "Example note", "dateLabel": "12 January 2030", "paragraphs": ["First example paragraph", "Second example paragraph"] }`. A structured color entry stays one card. Memories may also carry `dateLabel`; separate caption paragraphs with blank lines. All fields remain literal encrypted text. Preserve owner-authored dates rather than guessing missing dates; older publications without these fields still open.
+
+After authoring, the owner enters the passphrase into the existing hidden CLI prompt. The command authenticates and verifies the complete source before publishing locally. Run build and privacy checks, then `npm run preview -- --port 4173 --strictPort` to inspect the built personal version. Enter the chosen passphrase directly in the browser. Only ciphertext belongs in `public/content/`; never alter the synthetic demo provider to serve real prose or a personal passphrase. Vite denies `.private/` through both direct and filesystem URLs. Local publication and a passing structural release check do not authorize deployment or replace physical-device review.
+
+ADR 025 photo slots are generic presentation-only placeholders for photo-free drafts. Existing private source and ciphertext remain unchanged; no re-encryption or new passphrase is required. When actual photographs are selected, add main photos to deck memories and separate detail photos to explicit film records with distinct photo IDs, truthful captions and descriptive alt text, then use the existing verified publisher. No real image is duplicated automatically across collections.
+
+## Two-letter authoring (ADR 027)
+
+The optional strict `birthday` object contains `title`, `opening`, `appreciation`, `writing`, `encouragement`, `closing`, and optional `photoId`. Paragraph groups are bounded arrays of plain strings. `writing` contains one or two objects with `quote`, `author`, `sourceUrl`, `response` paragraphs, and optional quotation `language` (`id | en`). HTTPS attribution URLs must have no credentials, whitespace or control characters. Quote language applies to the excerpt; responses inherit the archive language. Every text participates in personal-placeholder rejection; any portrait ID must resolve in `photos`. The existing publisher preserves this object in its validated roundtrip.
+
+An absent birthday preserves legacy archives and offers only gratitude. A malformed present birthday rejects the complete archive. Pair the updated reader and new publication; older strict readers reject the extension. Ciphertext stays format v1. Source validation and synthetic roundtrips do not prove that the currently published personal archive contains both letters. Owner-entered hidden-prompt encryption, verification and a local unlock of the new package remain necessary.
+
+## Optional audiovisual sources (ADR 028)
+
+Install FFmpeg and ffprobe on PATH before validating/publishing audio or video. Source `soundtracks` entries contain `letter` (`gratitude` or `birthday`), `title`, `artist`, and a contained relative `source` path. Source `videos` entries contain `id`, `title`, `caption`, and `source`. All files follow the same ignored/private source checks as photographs. Invalid present collections reject the publication; absent collections remain compatible.
+
+Only local containers are accepted; playlists and network input protocols are rejected. Audio is normalized to AAC/M4A and video to H.264/AAC MP4 with bounded dimensions, duration and encrypted size. Original metadata is stripped, then authenticated decryption and normalized media metadata are verified before atomic promotion. Public output still contains only opaque encrypted binaries and the encrypted manifest. The publisher retains the existing 25 MB per-asset and 150 MB preparation bounds.
+
+## Owner preview before choosing a publication password
+
+`npm run preview:local -- --source <private JSON>` starts a separate local-only owner preview (ADR 030). It generates a temporary random credential in memory, prepares verified encrypted assets outside `public/`, and opens the letter chooser without asking the owner to type a password. The credential is delivered only to the loopback preview page, with no-store responses and origin/host restrictions; it is not a recipient password and is never a Vite environment variable, fixture, saved file or log. Stopping the ready server removes its temporary bundle. The release command still requires the owner's password and authenticated verification. The production entry never has this shortcut.

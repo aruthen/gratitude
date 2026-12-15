@@ -26,8 +26,12 @@ try {
   const begin = performance.now()
   await page.getByLabel('Your passphrase', { exact: true }).fill(server.fixture.password)
   await page.getByRole('button', { name: 'Open this little place' }).click()
-  await page.locator('#thanks').waitFor()
+  await page.getByRole('heading', { name: 'ada surat buat kamu.' }).waitFor()
   const unlockMs = Math.round(performance.now() - begin)
+  await page
+    .getByRole('button', { name: 'buka saat kamu pertama kali buka ini', exact: true })
+    .click()
+  await page.locator('#thanks').waitFor()
   await page.getByRole('link', { name: '02 Our little moments' }).click()
   await page.getByRole('img', { name: /Synthetic geometric illustration 1/ }).waitFor()
   // Lighthouse snapshot audits the current document without navigating away (which locks it).
@@ -42,7 +46,7 @@ try {
       name: 'Unlocked synthetic archive',
     })
     await flow.startTimespan({ name: 'Unlocked gallery interaction' })
-    await target.click('button[aria-label="Next memory"]')
+    await target.click('.polaroid-face .deck-trigger')
     await target.waitForSelector('.private-image img')
     await flow.endTimespan()
     await flow.snapshot({ name: 'Unlocked memory gallery' })

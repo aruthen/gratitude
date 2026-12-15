@@ -33,14 +33,30 @@ async function setup() {
   const archive = {
     schemaVersion: 1,
     mode: 'demo',
+    language: 'id',
     greeting: '[Synthetic greeting]',
     chapters: {
       thanks: ['[Synthetic]'],
-      colors: ['[Synthetic]'],
+      colors: [
+        {
+          title: '[Synthetic title]',
+          dateLabel: '12 January 2030',
+          paragraphs: ['[Synthetic first]', '[Synthetic second]'],
+        },
+      ],
       growth: ['[Synthetic]'],
       closing: ['[Synthetic]'],
     },
-    memories: [{ id: 'one', title: '[Synthetic]', caption: '[Synthetic]', photoId: 'photo' }],
+    memories: [
+      {
+        id: 'one',
+        title: '[Synthetic]',
+        caption: '[Synthetic]',
+        dateLabel: '12 January 2030',
+        photoId: 'photo',
+        collection: 'film',
+      },
+    ],
     wishes: [],
     photos: [{ id: 'photo', source: 'image.png', alt: '[Synthetic pixels]' }],
   }
@@ -60,6 +76,37 @@ async function setup() {
 }
 
 describe('offline publication', () => {
+  it('roundtrips both letters and a birthday photo reference without exposing their text', async () => {
+    const context = await setup()
+    const birthday = {
+      title: 'Synthetic birthday private marker',
+      opening: ['Synthetic opening'],
+      appreciation: ['Synthetic appreciation'],
+      writing: [
+        {
+          quote: 'Synthetic quotation',
+          author: 'Synthetic author',
+          sourceUrl: 'https://example.com/writing',
+          response: ['Synthetic response'],
+        },
+      ],
+      encouragement: ['Synthetic encouragement'],
+      closing: ['Synthetic closing'],
+      photoId: 'photo',
+    }
+    await writeFile(context.source, JSON.stringify({ ...context.archive, birthday }))
+    await publishArchive(context.source, context.password, context.output)
+    const ciphertext = await readFile(join(context.output, 'archive.json'), 'utf8')
+    const result = await decryptArchive(JSON.parse(ciphertext), context.password)
+    expect(result.archive.birthday).toEqual(birthday)
+    expect(result.archive.chapters).toEqual(context.archive.chapters)
+    expect(ciphertext).not.toContain(birthday.title)
+    expect(ciphertext).not.toContain(birthday.writing[0]!.sourceUrl)
+    expect(await verifyPublication(context.output, context.password)).toEqual({
+      photos: 1,
+      assets: 2,
+    })
+  })
   it('publishes opaque encrypted images with metadata removed and verifies every asset', async () => {
     const context = await setup()
     const originalMetadata = await sharp(join(context.directory, 'image.png')).metadata()
@@ -67,6 +114,9 @@ describe('offline publication', () => {
     await publishArchive(context.source, context.password, context.output)
     const envelope = JSON.parse(await readFile(join(context.output, 'archive.json'), 'utf8'))
     const { archive, key } = await decryptArchive(envelope, context.password)
+    expect(archive.memories).toEqual(context.archive.memories)
+    expect(archive.language).toBe(context.archive.language)
+    expect(archive.chapters).toEqual(context.archive.chapters)
     expect(archive.photos).toHaveLength(1)
     const photo = archive.photos[0]!
     expect(photo.file).toMatch(/^[a-f0-9]{32}\.bin$/)
