@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page, type CDPSession } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { createDemo } from '../../scripts/demo'
 import { encryptArchive } from '../../shared/crypto'
@@ -38,6 +38,16 @@ async function unlock(page: Page) {
     const target = page.locator(`.chapter-nav a[href="${chapter}"]`)
     if (await target.count()) await target.click()
   }
+}
+
+async function nativeTouch(
+  page: Page,
+  input: CDPSession,
+  event: { type: 'touchStart' | 'touchMove' | 'touchEnd'; touchPoints: { x: number; y: number }[] },
+) {
+  // Model human-paced touch phases. Instant CDP swipes suppress the next tap on Linux Chromium.
+  await page.waitForTimeout(100)
+  await input.send('Input.dispatchTouchEvent', event)
 }
 
 async function navigateMemory(page: Page, direction: 'ArrowLeft' | 'ArrowRight') {
@@ -513,34 +523,34 @@ test('native touch unrolls film, taps a frame and preserves vertical page scroll
   const box = (await leader.boundingBox())!
   const x = box.x + 45,
     y = box.y + 65
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
-  await input.send('Input.dispatchTouchEvent', {
+  await nativeTouch(page, input, { type: 'touchStart', touchPoints: [{ x, y }] })
+  await nativeTouch(page, input, {
     type: 'touchMove',
     touchPoints: [{ x: x + 105, y: y + 2 }],
   })
   await expect(film).toHaveClass(/is-pulling/)
-  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await nativeTouch(page, input, { type: 'touchEnd', touchPoints: [] })
   await expect(film).toHaveAttribute('data-frame', '1')
   const frame = page.getByRole('button', { name: 'Show negative of Film study 1' })
   await frame.click({ trial: true })
   const frameBox = (await frame.boundingBox())!
   const point = { x: frameBox.x + frameBox.width / 2, y: frameBox.y + frameBox.height / 2 }
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await nativeTouch(page, input, { type: 'touchStart', touchPoints: [point] })
+  await nativeTouch(page, input, { type: 'touchEnd', touchPoints: [] })
   await expect(frame).toHaveAttribute('aria-pressed', 'true')
   const picture = frame.locator('..').locator('img')
   await expect(picture).toHaveCSS('filter', 'invert(1)')
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await nativeTouch(page, input, { type: 'touchStart', touchPoints: [point] })
+  await nativeTouch(page, input, { type: 'touchEnd', touchPoints: [] })
   await expect(frame).toHaveAttribute('aria-pressed', 'false')
   await expect(picture).toHaveCSS('filter', 'invert(0)')
   const pageY = await page.evaluate(() => scrollY)
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  await input.send('Input.dispatchTouchEvent', {
+  await nativeTouch(page, input, { type: 'touchStart', touchPoints: [point] })
+  await nativeTouch(page, input, {
     type: 'touchMove',
     touchPoints: [{ x: point.x, y: point.y - 90 }],
   })
-  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await nativeTouch(page, input, { type: 'touchEnd', touchPoints: [] })
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(pageY)
   await expect(film).toHaveAttribute('data-frame', '1')
   await expect(film).not.toHaveClass(/is-pulling/)
@@ -1007,28 +1017,28 @@ test('native touch swipe navigates after pointer capture ends', async ({ page },
   const box = (await deck.boundingBox())!
   const x = box.x + box.width * 0.8,
     y = box.y + box.height / 2
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
-  await input.send('Input.dispatchTouchEvent', {
+  await nativeTouch(page, input, { type: 'touchStart', touchPoints: [{ x, y }] })
+  await nativeTouch(page, input, {
     type: 'touchMove',
     touchPoints: [{ x: x - 120, y: y + 3 }],
   })
-  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await nativeTouch(page, input, { type: 'touchEnd', touchPoints: [] })
   await expect(page.getByRole('heading', { name: 'Something worth remembering' })).toBeVisible()
   await expect(deck).not.toHaveClass(/is-shuffling/)
   let currentBox = (await deck.boundingBox())!
   let point = { x: currentBox.x + currentBox.width / 2, y: currentBox.y + currentBox.height / 2 }
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  await input.send('Input.dispatchTouchEvent', {
+  await nativeTouch(page, input, { type: 'touchStart', touchPoints: [point] })
+  await nativeTouch(page, input, {
     type: 'touchMove',
     touchPoints: [{ x: point.x + 90, y: point.y + 2 }],
   })
-  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await nativeTouch(page, input, { type: 'touchEnd', touchPoints: [] })
   await expect(page.getByRole('heading', { name: 'An ordinary day' })).toBeVisible()
   await expect(deck).not.toHaveClass(/is-shuffling/)
   currentBox = (await deck.boundingBox())!
   point = { x: currentBox.x + currentBox.width / 2, y: currentBox.y + currentBox.height / 2 }
-  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await nativeTouch(page, input, { type: 'touchStart', touchPoints: [point] })
+  await nativeTouch(page, input, { type: 'touchEnd', touchPoints: [] })
   await expect(page.getByRole('heading', { name: 'A place for a little moment' })).toBeVisible()
   await input.detach()
 })

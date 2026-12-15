@@ -25,6 +25,8 @@ All notable changes are recorded here using Keep a Changelog conventions.
 
 ### Changed
 
+- Pace raw native-touch test phases to model finger gestures on Linux Chromium, retaining every tap, swipe and scrolling assertion. This resolves the two reproduced failures that blocked the first Pages deployment.
+
 - Completed the owner-password publication of 77 photos, five selected videos and two soundtracks. Prepared the explicitly authorized aruthen/gratitude GitHub Pages release with FFmpeg in the deployment workflow and patched cross-spawn/minimatch development dependencies; dependency audit is clean.
 
 - Removed supplementary chooser sentences and decorative private-section labels. Full-photo viewing now omits the visible caption while keeping image alternative text. Excluded the first selected meal video from the private draft, retaining five videos and the original files.
