@@ -4,7 +4,7 @@ An interactive memory archive, made with gratitude. A static Vue application wit
 
 ## Local use
 
-Use Git, Node 26 LTS, npm, and FFmpeg (including ffprobe) on PATH. FFmpeg is needed for local audio/video publishing and synthetic audiovisual checks. Run `npm ci`, then `npm run dev`. Development offers an explicitly synthetic sample archive through “Open sample archive”. No personal memories are supplied with this repository. The sample credential is generated in server memory and never printed or saved. An existing personal publication takes priority and disables the sample endpoint.
+Use Git, Node 26 LTS, npm, and FFmpeg (including ffprobe) on PATH. FFmpeg is needed for local audio/video publishing and synthetic audiovisual checks. Run `npm ci`, then `npm run dev`. Development offers an explicitly synthetic sample archive through “Open sample archive”. Synthetic sample content is generated for development and tests; original personal material is never committed. The sample credential is generated in server memory and never printed or saved. An existing personal publication takes priority and disables the sample endpoint.
 
 Commands:
 
@@ -32,7 +32,7 @@ Keep original content and photographs outside this repository. Start with the pu
 
 Back up original content on encrypted storage and retain the passphrase in a password manager. There is no reset service: losing the passphrase requires re-encrypting the original content. Rotation creates an entirely new encrypted publication; it cannot revoke copies of older ciphertext. Do not restore a compromised-key publication during rollback.
 
-GitHub Pages deployment is prepared but manual. A build without personal content reports that the archive is unavailable when unlocking is attempted; release checks block its publication. No real secrets are required in CI.
+Live site: [A Little Place for You](https://aruthen.github.io/gratitude/). Future GitHub Pages releases use the gated manual workflow. A build without personal content reports that the archive is unavailable when unlocking is attempted; release checks block its publication. No real secrets are required in CI.
 
 ## Security limits and maintenance
 

@@ -6,6 +6,8 @@ All notable changes are recorded here using Keep a Changelog conventions.
 
 ### Added
 
+- Published the owner-authorized encrypted archive at https://aruthen.github.io/gratitude/ after all release gates passed. Verified the live password entrance, all 162 ciphertext files and nine hosted synthetic browser flows.
+
 - Owner-only loopback preview that opens the latest private letters without password entry, using a separate temporary authenticated bundle and the existing media/session lifecycle. Recipient publishing is unchanged.
 
 - Final private photo canvas for remaining photographs, with independent drag/pan/zoom, fit/reset, keyboard and touch controls, fullscreen and a focus-managed full-image viewer.

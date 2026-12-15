@@ -4,7 +4,9 @@
 
 Target GitHub Free public repository and GitHub Pages with HTTPS. Repository and assets are publicly downloadable; only offline encryption protects content. Never deploy plaintext inputs. This checkout is an independent repository. The owner explicitly authorized the aruthen/gratitude repository and its origin remote (ADR 033).
 
-Owner must explicitly authorize repository creation, pushes, remote settings, and deployment. Choose GitHub Actions as Pages source when ready. No real encryption passphrase is stored in GitHub secrets or variables.
+Owner must explicitly authorize repository creation, pushes, remote settings, and deployment. GitHub Actions is configured as the Pages source for this authorized repository. No real encryption passphrase is stored in GitHub secrets or variables.
+
+Current verified release: [https://aruthen.github.io/gratitude/](https://aruthen.github.io/gratitude/), commit `5ada2efe6b60ac6ca235cb101729fda9557adf2d`, [successful workflow](https://github.com/aruthen/gratitude/actions/runs/49592389213). HTTPS, the locked entrance, all 162 ciphertext file hashes and nine hosted synthetic browser flows were verified. The owner-operated personal unlock and physical-device/VoiceOver/listening reviews remain pending; see the handoff.
 
 ## Base path
 
